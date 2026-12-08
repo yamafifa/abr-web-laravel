@@ -5,8 +5,8 @@
     "description": "住居表示-住居マスター（mt_rsdtdsp_rsdt）を検索・一覧・編集・削除する Laravel のアプリ（勉強用）",
     "license": "MIT",
     "require": {
-        "php": "^8.3",
-        "laravel/framework": "13.40.0",
+        "php": "^8.4.1",
+        "laravel/framework": "^13.44.1",
         "laravel/tinker": "^3.0"
     },
     "require-dev": {

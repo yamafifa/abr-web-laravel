@@ -23,7 +23,7 @@ return RectorConfig::configure()
         __DIR__.'/tests',
     ])
 
-    // PHP の書き換え。composer.json の "php": "^8.3" を読んで、PHP 8.3 までのルールを当てる
+    // PHP の書き換え。composer.json の "php": "^8.4.1" を読んで、PHP 8.4 までのルールを当てる
     ->withPhpSets()
 
     // Laravel の書き換え。Laravel 13 までのルールを当てる。ただし、モデルの $table・$timestamps などを

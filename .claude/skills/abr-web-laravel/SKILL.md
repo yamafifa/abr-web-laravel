@@ -7,7 +7,7 @@ description: abr-web-laravel（住居表示-住居マスターを検索・一覧
 
 ## 前提
 
-- PHP 8.5.13（phpenv の global）＋ Composer 2.11.2 ＋ Laravel 13.40.0 ＋ Eloquent（MySQL）＋ Blade ＋ Tailwind CSS 4（Vite）＋ Alpine.js 3.17.5 ＋ Pest 5.3.5
+- PHP 8.5.13（phpenv の global）＋ Composer 2.11.2 ＋ Laravel 13.45.0（composer.json は `^13.44.1`）＋ Eloquent（MySQL）＋ Blade ＋ Tailwind CSS 4（Vite）＋ Alpine.js 3.17.5 ＋ Pest 5.3.5
 - DB は **abr-batch の MySQL を共用**（ポート 3307、テーブル `mt_rsdtdsp_rsdt`、1,752,573 件）。開発とテストは同じ DB
 - 勉強用に、同じものを TypeScript（abr-web-ts）・Rails（abr-web-rails）・Symfony（abr-web-symfony）・Spring Boot（abr-web-spring）でも作った。機能・画面・デザイン・ユースケースの名前（`SearchRsdt`・`GetRsdt`・`UpdateRsdt`・`DeleteRsdt`）をそろえる
 - サーバーは 3000 番ポート（ほかの版と同じ）。`127.0.0.1` で待ち受ける
@@ -138,7 +138,12 @@ P=$(ss -ltnp | grep ':3000 ' | grep -o 'pid=[0-9]*' | cut -d= -f2); [ -n "$P" ] 
 
 - 何を入れるか伝えて、了解を取ってから入れる
 - composer は `composer require <pkg>:<版>` で版を固定する。npm は `npm install -E <pkg>@<版>`
+- ただし **Laravel 本体（`laravel/framework`）は固定しない**。`^13.x.y` と書き、`composer update` で 13.x の修正版を受け取る。ぴったり固定していたら、直った版が出ても入らず、`composer audit` の指摘（脆弱性の報告）が 21 件たまった（2026-12-08）
+  - 下限（`^` の後ろの版）は、`composer audit` で指摘が 0 件になる版にする。今は 13.44.1
+  - 次のメジャー版（14）へは自動では上がらない。上げるときは別の作業として、了解を取ってから行う
 - できれば出てから 2 週間以上たった版にする。npm は `--before=<日付>` で、その日より前に出た版から選べる
+  - ただし、`composer audit` の指摘を直すための更新は、2 週間を待たなくてよい
+- `composer update` のあとは `composer audit` を実行して、指摘が 0 件か確かめる
 
 ## ドキュメントとコミット
 
