@@ -7,15 +7,15 @@ namespace App\Models;
  */
 final readonly class RsdtListQuery
 {
-    public const PER_PAGE_OPTIONS = [15, 30, 50, 100];
+    public const array PER_PAGE_OPTIONS = [15, 30, 50, 100];
 
-    public const DEFAULT_PER_PAGE = 15;
+    public const int DEFAULT_PER_PAGE = 15;
 
     /** 検索条件の項目 → URL のクエリ名（URL は短くしたいので、blk・rsdt にしている） */
-    public const PARAM_NAMES = ['city' => 'city', 'town' => 'town', 'chome' => 'chome', 'blkNum' => 'blk', 'rsdtNum' => 'rsdt'];
+    public const array PARAM_NAMES = ['city' => 'city', 'town' => 'town', 'chome' => 'chome', 'blkNum' => 'blk', 'rsdtNum' => 'rsdt'];
 
     /** 入力の長さの上限（テーブルの列の長さに合わせる） */
-    public const MAX_LENGTH = ['city' => 80, 'town' => 80, 'chome' => 20, 'blkNum' => 20, 'rsdtNum' => 20];
+    public const array MAX_LENGTH = ['city' => 80, 'town' => 80, 'chome' => 20, 'blkNum' => 20, 'rsdtNum' => 20];
 
     public function __construct(
         public RsdtSearchCriteria $criteria = new RsdtSearchCriteria,

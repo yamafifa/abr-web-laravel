@@ -19,7 +19,7 @@ use Normalizer;
  */
 final class RsdtFold
 {
-    private const SMALL_TO_LARGE = [
+    private const array SMALL_TO_LARGE = [
         'ぁ' => 'あ', 'ぃ' => 'い', 'ぅ' => 'う', 'ぇ' => 'え', 'ぉ' => 'お', 'っ' => 'つ',
         'ゃ' => 'や', 'ゅ' => 'ゆ', 'ょ' => 'よ', 'ゎ' => 'わ', 'ゕ' => 'か', 'ゖ' => 'け',
     ];

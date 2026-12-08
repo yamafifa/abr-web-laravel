@@ -13,7 +13,7 @@ namespace App\Models;
 final readonly class RsdtEsListQuery
 {
     /** キーの形（例：131016_0001001_006_001_）。おかしな値は無視する */
-    public const KEY_FORMAT = '/\A\d{6}_\d{7}_\d{3}_\d{3}_(\d{5})?\z/';
+    public const string KEY_FORMAT = '/\A\d{6}_\d{7}_\d{3}_\d{3}_(\d{5})?\z/';
 
     public function __construct(
         public RsdtSearchCriteria $criteria = new RsdtSearchCriteria,

@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Http;
  */
 class EsClient
 {
-    private string $url;
+    private readonly string $url;
 
     public function __construct(?string $url = null)
     {

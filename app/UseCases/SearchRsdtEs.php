@@ -20,12 +20,12 @@ class SearchRsdtEs
     public const ALIAS = 'rsdt';
 
     /** 検索条件の項目 → 部分一致で探す列（どれかに当たればよい） */
-    private const WILDCARD_FIELDS = ['city' => ['city', 'ward'], 'town' => ['oaza_cho', 'koaza'], 'chome' => ['chome']];
+    private const array WILDCARD_FIELDS = ['city' => ['city', 'ward'], 'town' => ['oaza_cho', 'koaza'], 'chome' => ['chome']];
 
     /** 検索条件の項目 → 完全一致で探す列 */
-    private const EXACT_FIELDS = ['blkNum' => 'blk_num', 'rsdtNum' => 'rsdt_num'];
+    private const array EXACT_FIELDS = ['blkNum' => 'blk_num', 'rsdtNum' => 'rsdt_num'];
 
-    public function __construct(private EsClient $client) {}
+    public function __construct(private readonly EsClient $client) {}
 
     public function call(RsdtSearchCriteria $criteria, int $perPage, ?string $after = null, ?string $before = null, bool $last = false): SearchRsdtEsResult
     {

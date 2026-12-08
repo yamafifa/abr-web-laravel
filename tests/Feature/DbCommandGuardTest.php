@@ -11,11 +11,11 @@ function startCommand(string $name): void
     event(new CommandStarting($name, new ArrayInput([]), new NullOutput));
 }
 
-it('DB を作り直すコマンドは、始まる前に止める', function (string $name) {
+it('DB を作り直すコマンドは、始まる前に止める', function (string $name): void {
     expect(fn () => startCommand($name))->toThrow(RuntimeException::class, "{$name} は実行できません");
 })->with(['migrate', 'migrate:fresh', 'db:wipe', 'db:seed', 'schema:dump']);
 
-it('ほかのコマンドは止めない', function () {
+it('ほかのコマンドは止めない', function (): void {
     startCommand('route:list');
 
     expect(true)->toBeTrue();

@@ -2,7 +2,7 @@
 
 use App\Support\Pager;
 
-it('ページ番号を、今のページの前後 2 つと最初・最後にする（間は null）', function (int $page, int $total, array $expected) {
+it('ページ番号を、今のページの前後 2 つと最初・最後にする（間は null）', function (int $page, int $total, array $expected): void {
     expect(Pager::items($page, $total))->toBe($expected);
 })->with([
     '1 ページだけ' => [1, 1, [1]],
