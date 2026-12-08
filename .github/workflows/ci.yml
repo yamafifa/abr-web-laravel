@@ -1,4 +1,5 @@
 # push と pull request のたびに、Laravel を起動しないテスト（tests/Unit）を動かす
+# そのあと composer audit で、入っているパッケージにセキュリティの注意が出ていないか調べる（出ていたら失敗）
 # tests/Feature は本物の DB（abr-batch の MySQL）を使うので、ここでは動かさない
 name: CI
 on:
@@ -14,3 +15,4 @@ jobs:
           php-version: "8.5"
       - run: composer install --no-interaction --no-progress
       - run: vendor/bin/pest --testsuite=Unit
+      - run: composer audit
