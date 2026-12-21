@@ -23,13 +23,13 @@ final readonly class RsdtListQuery
         public int $page = 1,
     ) {}
 
-    /** URL のクエリを一覧の状態にする。おかしな値は既定値にする。半角カナは全角カナにする */
+    /** URL のクエリを一覧の状態にする。おかしな値は既定値にする。UTF-8 として正しくないバイトは「?」にする。半角カナは全角カナにする */
     public static function fromParams(array $params): self
     {
         $first = function ($v): string {
             $v = is_array($v) ? (reset($v) ?: '') : $v;
 
-            return is_string($v) || is_int($v) ? trim((string) $v) : '';
+            return is_string($v) || is_int($v) ? trim(mb_scrub((string) $v, 'UTF-8')) : '';
         };
         $values = [];
         foreach (self::PARAM_NAMES as $prop => $name) {

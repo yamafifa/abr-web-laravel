@@ -24,6 +24,10 @@ describe('一覧', function (): void {
         $this->get('/?city=存在しない市')->assertOk()->assertSee('該当する住居がありません');
     });
 
+    it('UTF-8 として正しくない文字が来ても、エラーにしない', function (string $path): void {
+        $this->get($path.'?city=%FF&town=%E4%B8&blk=%FF')->assertOk()->assertSee('該当する住居がありません');
+    })->with(['/', '/es']);
+
     it('入力値は HTML としてではなく文字として出す', function (): void {
         $this->get('/?city=<script>x</script>')
             ->assertOk()
