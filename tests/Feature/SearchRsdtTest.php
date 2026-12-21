@@ -2,6 +2,7 @@
 
 use App\Models\RsdtSearchCriteria;
 use App\UseCases\SearchRsdt;
+use Illuminate\Support\Facades\DB;
 
 function search(array $criteria = [], int $page = 1, int $perPage = 15)
 {
@@ -60,6 +61,13 @@ it('0 件でも totalPages は 1', function (): void {
     $r = search(['city' => '存在しない市']);
 
     expect($r->total)->toBe(0)->and($r->totalPages)->toBe(1)->and($r->page)->toBe(1)->and($r->rows)->toBeEmpty();
+});
+
+it('0 件なら、一覧の SQL は実行しない（件数を数える 1 回だけ）', function (): void {
+    DB::enableQueryLog();
+    search(['city' => '存在しない市']);
+
+    expect(DB::getQueryLog())->toHaveCount(1);
 });
 
 it('perPage が 0 以下なら例外', function (): void {
