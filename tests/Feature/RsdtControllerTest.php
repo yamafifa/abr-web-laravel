@@ -77,6 +77,18 @@ describe('編集画面', function (): void {
         $this->get('/rsdt/'.EXISTING_ID.'/edit?back[]=/es')->assertOk()->assertSee('<a href="/" class="text-sm', false);
     });
 
+    it('確認のモーダルで最初に選ぶのは、更新は「更新する」、削除は「キャンセル」', function (): void {
+        $html = $this->get('/rsdt/'.EXISTING_ID.'/edit')->assertOk()->getContent();
+        preg_match_all('#<dialog.*?</dialog>#s', $html, $dialogs);
+        $focused = array_map(function (string $dialog): array {
+            preg_match_all('#<button[^>]*\sautofocus\b[^>]*>([^<]*)</button>#', $dialog, $m);
+
+            return $m[1];
+        }, $dialogs[0]);
+
+        expect($focused)->toBe([['更新する'], ['キャンセル']]);
+    });
+
     it('無い行・正しくない id は 404', function (): void {
         $this->get('/rsdt/'.MISSING_ID.'/edit')->assertNotFound()->assertSee('この住居は見つかりません');
         $this->get('/rsdt/bad/edit')->assertNotFound();
