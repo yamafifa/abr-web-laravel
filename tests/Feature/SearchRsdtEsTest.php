@@ -59,6 +59,13 @@ it('最後へは、最後の 1 ページ分を出す', function (): void {
     expect([$r->from, $r->rows->count(), $r->nextKey])->toBe([12, 10, null]);
 });
 
+it('最後の行より後ろを指定されたら、最後の 1 ページ分を出す', function (): void {
+    $r = esSearch(KAMIKITAZAWA_3_1, 10, after: '999999_9999999_999_999_');
+
+    expect([$r->error, $r->from, $r->rows->count(), $r->nextKey])->toBe([null, 12, 10, null])
+        ->and(ids($r->rows))->toBe(ids(esSearch(KAMIKITAZAWA_3_1, 10, last: true)->rows));
+});
+
 it('MySQL と同じく、全角と半角を同じ文字として探す（「3」で「３丁目」）', function (): void {
     $c = ['town' => '上北沢', 'chome' => '3'];
 

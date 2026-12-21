@@ -40,6 +40,10 @@ class SearchRsdtEs
             if ($before !== null && count($hits) < $perPage) {
                 [$hits, $total, $index] = $this->fetch($filters, $perPage);
             }
+            // 「次へ」の先に行が無かったら（行が減ったあとに、前の URL を開いたときなど）、最後の 1 ページを出す
+            if ($after !== null && $hits === [] && $total > 0) {
+                [$hits, $total, $index] = $this->fetch($filters, $perPage, last: true);
+            }
 
             $firstKey = $hits[0]['_source']['key'] ?? null;
             // このページより前に何件あるか（何件目からかを出すため）
@@ -50,7 +54,7 @@ class SearchRsdtEs
                 total: $total,
                 from: $hits === [] ? 0 : $beforeCount + 1,
                 prevKey: $beforeCount > 0 ? $firstKey : null,
-                nextKey: $beforeCount + count($hits) < $total ? end($hits)['_source']['key'] : null,
+                nextKey: $hits !== [] && $beforeCount + count($hits) < $total ? end($hits)['_source']['key'] : null,
                 index: $index ?? $this->aliasTarget(),
             );
         } catch (EsException $e) {
@@ -96,14 +100,21 @@ class SearchRsdtEs
             $body['search_after'] = [$after ?? $before];
         }
         $res = $this->client->post('/'.self::ALIAS.'/_search', $body);
-        $hits = $res['hits']['hits'];
+        $hits = $res['hits']['hits'] ?? null;
+        $total = $res['hits']['total']['value'] ?? null;
+        if (! is_array($hits) || ! is_int($total) || ! array_all($hits, fn ($h) => is_string($h['_source']['key'] ?? null))) {
+            throw EsException::unreadable('検索結果の形が違います');
+        }
 
-        return [$desc ? array_reverse($hits) : $hits, $res['hits']['total']['value'], $hits[0]['_index'] ?? null];
+        return [$desc ? array_reverse($hits) : $hits, $total, $hits[0]['_index'] ?? null];
     }
 
     private function count(array $filters): int
     {
-        return $this->client->post('/'.self::ALIAS.'/_count', ['query' => ['bool' => ['filter' => $filters]]])['count'];
+        $res = $this->client->post('/'.self::ALIAS.'/_count', ['query' => ['bool' => ['filter' => $filters]]]);
+        $count = $res['count'] ?? null;
+
+        return is_int($count) ? $count : throw EsException::unreadable('件数がありません');
     }
 
     private function aliasTarget(): ?string
