@@ -61,7 +61,7 @@ php artisan tinker --execute 'foreach ([Illuminate\Database\Console\Migrations\F
 ## テストと確認
 
 ```bash
-./vendor/bin/pest          # 84 件、約 26 秒。Feature は本物の DB と Elasticsearch を使い、1 件ごとにトランザクションで取り消す
+./vendor/bin/pest          # 127 件、約 26 秒。Feature は本物の DB と Elasticsearch を使い、1 件ごとにトランザクションで取り消す
 ./vendor/bin/pint --test   # 指摘 0 件を保つ。直すときは ./vendor/bin/pint
 ```
 

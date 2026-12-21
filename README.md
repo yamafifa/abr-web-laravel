@@ -88,10 +88,11 @@ DB 検索（`/`）はそのまま残して、Elasticsearch で探す一覧（`/e
 ## テスト
 
 ```bash
-./vendor/bin/pest        # 87 件、約 26 秒
+./vendor/bin/pest        # 127 件、約 26 秒
 ./vendor/bin/pint --test # 書き方のチェック（直すときは ./vendor/bin/pint）
 ```
 
+- push と pull request のたびに、GitHub Actions で書き方のチェック・`tests/Unit`・画面のビルド・`composer audit` を動かします（[.github/workflows/ci.yml](.github/workflows/ci.yml)）
 - `tests/Unit` は Laravel を起動しないテスト、`tests/Feature` は本物の DB を使うテストです
 - Feature のテストは 1 件ごとにトランザクションで取り消す（`DatabaseTransactions`）ので、DB の中身は変わりません
 - テストも開発も同じ DB を使います（[phpunit.xml](phpunit.xml)）

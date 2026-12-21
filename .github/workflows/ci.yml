@@ -1,4 +1,4 @@
-# push と pull request のたびに、Laravel を起動しないテスト（tests/Unit）を動かす
+# push と pull request のたびに、書き方のチェック（pint）・Laravel を起動しないテスト（tests/Unit）・画面のビルドを動かす
 # そのあと composer audit で、入っているパッケージにセキュリティの注意が出ていないか調べる（出ていたら失敗）
 # メンテナンスされていないパッケージ（abandoned）は、知らせるだけで失敗にしない（rector-laravel が使う部品が当たり、こちらでは替えられないため）
 # tests/Feature は本物の DB（abr-batch の MySQL）を使うので、ここでは動かさない
@@ -6,6 +6,8 @@ name: CI
 on:
   push:
   pull_request:
+permissions:
+  contents: read # コードを読むだけ。リポジトリへの書き込みはしない
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -14,6 +16,13 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: "8.5"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
       - run: composer install --no-interaction --no-progress
+      - run: npm ci
+      - run: vendor/bin/pint --test
       - run: vendor/bin/pest --testsuite=Unit
+      - run: npm run build
       - run: composer audit --abandoned=report
