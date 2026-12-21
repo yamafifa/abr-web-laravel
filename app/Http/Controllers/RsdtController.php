@@ -61,11 +61,19 @@ class RsdtController extends Controller
         return redirect($this->safeBack($request->query('back')))->with('notice', '削除しました');
     }
 
-    /** 戻り先は、このサイトの中のパスだけを許す（外のサイトへ飛ばされないように） */
+    /**
+     * 戻り先は、このサイトの中のパスだけを許す（外のサイトへ飛ばされないように）。許すときは、元の文字列のまま返す
+     * ブラウザは「\」を「/」と読み、タブと改行を読み飛ばし、「/./」「/x/../」を縮めるので、// で始まるかを見るだけでは足りない。
+     * このアプリのパスに「//」「\」は出てこないので、クエリより前にあれば使わない（クエリの中は、検索条件なのでそのまま）
+     */
     private function safeBack(mixed $back): string
     {
-        return is_string($back) && str_starts_with($back, '/') && ! str_starts_with($back, '//')
-            ? $back
-            : route('rsdts.index', absolute: false);
+        $index = route('rsdts.index', absolute: false);
+        if (! is_string($back) || ! str_starts_with($back, '/') || preg_match('/[\x00-\x1F\x7F]/', $back)) {
+            return $index;
+        }
+        $path = substr($back, 0, strcspn($back, '?#'));
+
+        return str_contains($path, '//') || str_contains($path, '\\') ? $index : $back;
     }
 }

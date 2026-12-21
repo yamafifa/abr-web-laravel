@@ -3,7 +3,7 @@
 ABR（アドレス・ベース・レジストリ）の住居表示-住居マスター（`mt_rsdtdsp_rsdt`、東京都 1,752,573 件）を検索して、一覧表示・編集・削除する Web アプリの PHP Laravel 版です。
 [abr-batch](https://github.com/yamafifa/abr-batch) で確かめた「大量のデータを部分一致で探すなら、元の DB ではなく、検索用のデータを作る」という考え方の効果を、DB 検索と Elasticsearch 検索の画面で比べられるようにしています。
 
-- PHP 8.5 ＋ Laravel 13.45.0（composer.json は `^13.44.1`。13.x の新しい版を受け取る）＋ Eloquent ＋ Blade ＋ Tailwind CSS 4 ＋ Alpine.js ＋ Pest
+- PHP 8.5 ＋ Laravel 13.47.0（composer.json は `^13.46.0`。13.x の新しい版を受け取る）＋ Eloquent ＋ Blade ＋ Tailwind CSS 4 ＋ Alpine.js ＋ Pest
 - 構成は「Laravel 標準の MVC ＋ ユースケース」（`app/UseCases/`）
 - DB は [abr-batch](https://github.com/yamafifa/abr-batch) の MySQL を共用します（テーブルも abr-batch で作ったもの）
 - ほかの版：[TypeScript（Next.js）](https://github.com/yamafifa/abr-web-ts)・[Ruby on Rails](https://github.com/yamafifa/abr-web-rails)・[Symfony](https://github.com/yamafifa/abr-web-symfony)・[Spring Boot](https://github.com/yamafifa/abr-web-spring)
@@ -56,7 +56,7 @@ DB 検索（`/`）はそのまま残して、Elasticsearch で探す一覧（`/e
 - **ページ送りは「最初へ・前へ・次へ・最後へ」**で、ページ番号はありません。Elasticsearch は、先頭から 10,000 件より先へページ番号で進めないため、前のページの最後の行の主キーを渡して、その続きから取る方法（search_after）にしました
 - **文字の扱いは MySQL に合わせています**：MySQL（utf8mb4_unicode_ci）は全角と半角、ひらがなとカタカナ、濁点の有無などを同じ文字として扱います。Elasticsearch でも同じ結果になるよう、入れる側（abr-batch の `src/lib/fold.ts`）と探す側（[app/Support/RsdtFold.php](app/Support/RsdtFold.php)）で同じように文字をそろえています。DB にある値すべて（1,159 種類）で、abr-batch と結果が同じになることを確かめました。直すときは abr-batch と、ほかの版の同じ処理もすべて直します
 - **検索条件の半角カナは、受け取るときに全角カナにします**（「ﾊﾟ」→「パ」）。DB 検索と Elasticsearch 検索の両方にかかります。MySQL は半角の「ﾊﾟ」を「ﾊ」と「ﾟ」の 2 文字として探すので、そのままでは Elasticsearch 検索と件数が合わないためです。変えるのは半角カナだけで、互換漢字や丸数字は変えません（[app/Models/RsdtListQuery.php](app/Models/RsdtListQuery.php)）
-- Elasticsearch には専用のパッケージを使わず、Laravel の HTTP クライアントでつなぎます（[app/Support/EsClient.php](app/Support/EsClient.php)）。接続先は `.env` の `ES_URL` です（書かなければ `http://127.0.0.1:9200`）。接続できないときは、画面にエラーメッセージを出します
+- Elasticsearch には専用のパッケージを使わず、Laravel の HTTP クライアントでつなぎます（[app/Support/EsClient.php](app/Support/EsClient.php)）。接続先は `.env` の `ES_URL` です（書かなければ `http://127.0.0.1:9200`。[config/services.php](config/services.php) で読みます）。接続できないときや、応答を読めないときは、画面にエラーメッセージを出します
 
 ## 構成
 
@@ -88,10 +88,11 @@ DB 検索（`/`）はそのまま残して、Elasticsearch で探す一覧（`/e
 ## テスト
 
 ```bash
-./vendor/bin/pest        # 87 件、約 26 秒
+./vendor/bin/pest        # 127 件、約 26 秒
 ./vendor/bin/pint --test # 書き方のチェック（直すときは ./vendor/bin/pint）
 ```
 
+- push と pull request のたびに、GitHub Actions で書き方のチェック・`tests/Unit`・画面のビルド・`composer audit` を動かします（[.github/workflows/ci.yml](.github/workflows/ci.yml)）
 - `tests/Unit` は Laravel を起動しないテスト、`tests/Feature` は本物の DB を使うテストです
 - Feature のテストは 1 件ごとにトランザクションで取り消す（`DatabaseTransactions`）ので、DB の中身は変わりません
 - テストも開発も同じ DB を使います（[phpunit.xml](phpunit.xml)）

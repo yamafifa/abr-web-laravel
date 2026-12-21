@@ -21,7 +21,8 @@ class SearchRsdt
         $totalPages = max(intdiv($total + $perPage - 1, $perPage), 1);
         // 最後のページより後ろを指定されたら、最後のページを出す
         $current = min(max($page, 1), $totalPages);
-        $rows = Rsdt::query()->search($criteria)->inKeyOrder()
+        // 0 件なら、一覧は取りに行かない
+        $rows = $total === 0 ? collect() : Rsdt::query()->search($criteria)->inKeyOrder()
             ->offset(($current - 1) * $perPage)->limit($perPage)->get();
 
         return new SearchRsdtResult($rows, $total, $current, $totalPages);

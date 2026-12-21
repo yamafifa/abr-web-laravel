@@ -35,6 +35,13 @@ it('長すぎる条件は、上限の文字数で切る（文字数はマルチ�
     expect(mb_strlen($q->criteria->city))->toBe(80)->and(strlen($q->criteria->blkNum))->toBe(20);
 });
 
+it('UTF-8 として正しくないバイトは「?」にする', function (): void {
+    $q = RsdtListQuery::fromParams(['city' => "世田\xFF谷", 'town' => "\xE4\xB8", 'per' => "\xFF", 'page' => "\xFF"]);
+
+    expect([$q->criteria->city, $q->criteria->town])->toBe(['世田?谷', '?'])
+        ->and([$q->perPage, $q->page])->toBe([15, 1]);
+});
+
 it('半角カナは全角カナにする（濁点・半濁点は 1 文字にまとめる）', function (): void {
     $q = RsdtListQuery::fromParams(['city' => 'ｶﾞｰﾃﾞﾝ', 'town' => 'ﾊﾟｰｸ', 'chome' => 'ｳﾞ']);
 

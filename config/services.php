@@ -14,6 +14,11 @@ return [
     |
     */
 
+    // 検索用の Elasticsearch。無ければ abr-batch の compose.yaml の接続先
+    'elasticsearch' => [
+        'url' => env('ES_URL', 'http://127.0.0.1:9200'),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

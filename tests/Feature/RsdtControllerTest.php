@@ -24,6 +24,10 @@ describe('一覧', function (): void {
         $this->get('/?city=存在しない市')->assertOk()->assertSee('該当する住居がありません');
     });
 
+    it('UTF-8 として正しくない文字が来ても、エラーにしない', function (string $path): void {
+        $this->get($path.'?city=%FF&town=%E4%B8&blk=%FF')->assertOk()->assertSee('該当する住居がありません');
+    })->with(['/', '/es']);
+
     it('入力値は HTML としてではなく文字として出す', function (): void {
         $this->get('/?city=<script>x</script>')
             ->assertOk()
@@ -40,10 +44,53 @@ describe('編集画面', function (): void {
             ->assertSee('href="/?page=2"', false);
     });
 
-    it('外のサイトへの戻り先は使わない', function (): void {
-        $this->get('/rsdt/'.EXISTING_ID.'/edit?back=//evil.example')
+    it('サイトの中の戻り先は、そのまま使う', function (string $back): void {
+        $this->get('/rsdt/'.EXISTING_ID.'/edit?back='.urlencode($back))
             ->assertOk()
+            ->assertSee('<a href="'.e($back).'" class="text-sm', false);
+    })->with([
+        '一覧' => ['/'],
+        'クエリ付き' => ['/?city=x&page=2'],
+        'Elasticsearch 検索' => ['/es?town=%E4%B8%8A%E5%8C%97%E6%B2%A2&per=30&after=131016_0001001_006_001_'],
+        'クエリの中の //' => ['/?city=//x'],
+        'クエリの中の \\' => ['/?city=a\\b'],
+    ]);
+
+    // ブラウザは「\」を「/」と読み、タブと改行を読み飛ばし、「/./」「/x/../」を縮める
+    it('外のサイトと読まれる戻り先は、一覧に変える', function (string $back): void {
+        $this->get('/rsdt/'.EXISTING_ID.'/edit?back='.urlencode($back))
+            ->assertOk()
+            ->assertSee('<a href="/" class="text-sm', false)
             ->assertDontSee('evil.example');
+    })->with([
+        '//evil.example',
+        '/\\evil.example',
+        "/\t/evil.example",
+        "/\n/evil.example",
+        "/\r\\evil.example",
+        '/.//evil.example',
+        '/%2e//evil.example',
+        '/x/..//evil.example',
+        '/x/%2E.//evil.example',
+        '/x/..\\\\evil.example',
+        'https://evil.example',
+        'javascript:alert("evil.example")',
+    ]);
+
+    it('戻り先が配列でも、一覧に変える', function (): void {
+        $this->get('/rsdt/'.EXISTING_ID.'/edit?back[]=/es')->assertOk()->assertSee('<a href="/" class="text-sm', false);
+    });
+
+    it('確認のモーダルで最初に選ぶのは、更新は「更新する」、削除は「キャンセル」', function (): void {
+        $html = $this->get('/rsdt/'.EXISTING_ID.'/edit')->assertOk()->getContent();
+        preg_match_all('#<dialog.*?</dialog>#s', $html, $dialogs);
+        $focused = array_map(function (string $dialog): array {
+            preg_match_all('#<button[^>]*\sautofocus\b[^>]*>([^<]*)</button>#', $dialog, $m);
+
+            return $m[1];
+        }, $dialogs[0]);
+
+        expect($focused)->toBe([['更新する'], ['キャンセル']]);
     });
 
     it('無い行・正しくない id は 404', function (): void {

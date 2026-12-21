@@ -9,6 +9,13 @@ Alpine.data('confirm', ({ diff = false } = {}) => ({
     busy: false,
     changes: [],
 
+    // 押しっぱなしの Enter は無視する。開いたばかりのモーダルのボタンまで押したり、閉じたモーダルをまた開いたりしないように
+    init() {
+        this.$root.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' && event.repeat) event.preventDefault();
+        });
+    },
+
     open(event) {
         // 「確定」を押したあとの送り直しは、そのまま通す
         if (this.accepted) {
